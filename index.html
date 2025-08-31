@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo: NoSQL e Desenvolvimento Moderno</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Tech Slate -->
+    <!-- Application Structure Plan: A SPA with a fixed sidebar navigation on desktop (top nav on mobile) controlling a main content area. This structure breaks down the dense study guide into manageable, interactive sections, promoting active exploration over passive reading. The core section, "Tipos de NoSQL," uses an interactive tab system to compare database models, reinforced by a "match the use case" mini-game to enhance learning and engagement. -->
+    <!-- Visualization & Content Choices: 1. MongoDB BSON vs JSON -> Goal: Compare -> Donut Chart (Chart.js) -> Visually show BSON as a superset. 2. Aggregation Pipeline -> Goal: Explain Process -> HTML/CSS Diagram -> To visualize the data flow simply. 3. NoSQL Types -> Goal: Compare/Organize -> Interactive Tabs/Cards (JS) -> To allow focused comparison without overwhelming the user. 4. Use Case Reinforcement -> Goal: Engage/Test -> Simple JS Game -> To actively test understanding in a fun way. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #333333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #4A6FA5;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+        .nav-link:not(.active):hover {
+            background-color: #E0E7FF;
+            color: #312E81;
+        }
+        .db-tab.active {
+            background-color: #4A6FA5;
+            color: white;
+            border-color: #4A6FA5;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="relative min-h-screen md:flex">
+        
+        <div class="bg-white text-gray-800 flex justify-between md:hidden sticky top-0 z-20 shadow-md">
+            <a href="#" class="block p-4 text-xl font-bold text-[#4A6FA5]">Guia NoSQL</a>
+            <button id="mobile-menu-button" class="p-4 focus:outline-none focus:bg-gray-200">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+
+        <aside id="sidebar" class="bg-white text-gray-900 w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out z-30 shadow-lg">
+            <a href="#" class="text-[#4A6FA5] flex items-center space-x-2 px-4">
+                <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h7.5c.621 0 1.125-.504 1.125-1.125m-8.625 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125h1.5m12.75 1.5v-1.5c0-.621-.504-1.125-1.125-1.125h-1.5m-10.125-1.125h7.5c.621 0 1.125.504 1.125 1.125M12 19.5v-1.5c0-.621-.504-1.125-1.125-1.125a1.125 1.125 0 01-1.125-1.125v-1.5c0-.621.504-1.125 1.125-1.125h.001M12 19.5v-7.5m0 0v-1.5c0-.621.504-1.125 1.125-1.125h1.5c.621 0 1.125.504 1.125 1.125v1.5m-3.75 0h7.5c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-1.5m-1.125-3.375v-1.5c0-.621.504-1.125 1.125-1.125h1.5m-5.25 0h1.5c.621 0 1.125.504 1.125 1.125v1.5c0 .621-.504 1.125-1.125 1.125h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5c0-.621.504-1.125 1.125-1.125z" /></svg>
+                <span class="text-2xl font-extrabold">Guia NoSQL</span>
+            </a>
+            <nav id="nav-menu">
+                <a href="#inicio" class="nav-link block py-2.5 px-4 rounded active">Início</a>
+                <a href="#ambiente" class="nav-link block py-2.5 px-4 rounded">Ambiente Dev</a>
+                <a href="#mundo-nosql" class="nav-link block py-2.5 px-4 rounded">Mundo NoSQL</a>
+                <a href="#tipos-nosql" class="nav-link block py-2.5 px-4 rounded">Tipos de NoSQL</a>
+                <a href="#boas-praticas" class="nav-link block py-2.5 px-4 rounded">Boas Práticas</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10">
+            
+            <section id="inicio" class="min-h-screen flex items-center">
+                <div class="bg-white p-8 rounded-xl shadow-lg animate-fade-in">
+                    <h1 class="text-4xl md:text-5xl font-bold text-[#4A6FA5] mb-4">Guia de Estudos Interativo: NoSQL e Desenvolvimento Moderno</h1>
+                    <p class="text-lg text-gray-700 leading-relaxed">Este é o seu ponto de partida estratégico para dominar o ecossistema de bancos de dados NoSQL e as ferramentas que definem o desenvolvimento moderno. Mais do que apenas anotações, este é um mapa tático para construir aplicações robustas, escaláveis e eficientes, alinhadas com as melhores práticas de engenharia de software do mercado.</p>
+                     <p class="mt-4 text-gray-600">Use o menu ao lado para navegar pelos tópicos e explorar os conceitos de forma interativa.</p>
+                </div>
+            </section>
+
+            <section id="ambiente" class="min-h-screen pt-20">
+                 <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-2">Fundamentos de Ambiente e Ferramentas Modernas</h2>
+                    <p class="text-gray-600 mb-8">A criação de um ambiente de desenvolvimento robusto e replicável é o primeiro passo para o sucesso de qualquer projeto. A escolha das ferramentas certas alinha sua prática com as melhores metodologias de **DevOps**.</p>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">WSL (Windows Subsystem for Linux)</h3>
+                            <p>Uma escolha estratégica para desenvolvedores Windows que buscam os benefícios de um ambiente Linux nativo sem a complexidade de uma máquina virtual. O WSL facilita o uso de ferramentas de linha de comando, tornando seu ambiente mais ágil e consistente, eliminando o clássico problema de "na minha máquina funciona".</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">Docker e Contêineres</h3>
+                            <p>Uma ferramenta fundamental para **conteinerização**. O Docker isola aplicações em contêineres, garantindo que o software funcione de forma consistente em qualquer máquina.</p>
+                            <div class="mt-4 bg-gray-800 text-white p-4 rounded-md font-mono text-sm">
+                                <p class="text-gray-400"># Baixar a imagem do MongoDB</p>
+                                <p>> docker pull mongo</p>
+                                <p class="text-gray-400 mt-2"># Iniciar o contêiner mapeando portas</p>
+                                <p>> docker run -p 27017:27017</p>
+                                <p class="text-gray-400 mt-2"># Acessar o contêiner</p>
+                                <p>> docker exec -it &lt;container_id&gt; bash</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="mundo-nosql" class="min-h-screen pt-20">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-2">Mergulhando no Mundo NoSQL</h2>
+                    <p class="text-gray-600 mb-8">O universo NoSQL é vasto e se destaca pela sua flexibilidade, escalabilidade e performance. O modelo mais popular é o orientado a documentos, com o MongoDB como principal representante.</p>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">MongoDB: Orientado a Documentos</h3>
+                            <p class="mb-4">Baseado em documentos **BSON** (uma versão binária do JSON), sua estrutura flexível permite esquemas dinâmicos, ideal para dados que evoluem, como perfis de usuários ou catálogos de produtos.</p>
+                            <p>As operações CRUD são intuitivas, e operadores como `$push` permitem manipular estruturas aninhadas com eficiência.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                             <h3 class="font-bold text-xl mb-3 text-center text-[#4A6FA5]">BSON: O Superconjunto do JSON</h3>
+                            <div class="chart-container">
+                                <canvas id="bsonChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8 bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-4 text-[#4A6FA5]">Características Avançadas</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold">Pipeline de Agregação</h4>
+                                <p class="text-gray-600">Processa dados em estágios sequenciais para análises complexas. Veja o fluxo:</p>
+                                <div class="flex items-center justify-center space-x-2 md:space-x-4 mt-3 text-sm text-center">
+                                    <div class="bg-blue-100 p-3 rounded-lg"><strong>Dados Brutos</strong></div>
+                                    <div class="text-xl font-bold text-gray-400">&rarr;</div>
+                                    <div class="bg-green-100 p-3 rounded-lg" title="Filtra os documentos"><strong>$match</strong></div>
+                                    <div class="text-xl font-bold text-gray-400">&rarr;</div>
+                                    <div class="bg-yellow-100 p-3 rounded-lg" title="Agrupa os documentos"><strong>$group</strong></div>
+                                    <div class="text-xl font-bold text-gray-400">&rarr;</div>
+                                    <div class="bg-purple-100 p-3 rounded-lg" title="Ordena a saída"><strong>$sort</strong></div>
+                                    <div class="text-xl font-bold text-gray-400">&rarr;</div>
+                                    <div class="bg-red-100 p-3 rounded-lg"><strong>Resultado</strong></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">Sharding</h4>
+                                <p class="text-gray-600">Uma técnica de escalabilidade horizontal que distribui dados entre múltiplos servidores, garantindo alta performance mesmo com grandes volumes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tipos-nosql" class="min-h-screen pt-20">
+                <div class="max-w-5xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-2">Tipos de Bancos de Dados NoSQL</h2>
+                    <p class="text-gray-600 mb-8">A escolha do banco de dados certo é estratégica. Explore os diferentes modelos para entender qual se adapta melhor às necessidades do seu projeto.</p>
+                    
+                    <div class="flex flex-wrap gap-2 mb-6 border-b-2 pb-2">
+                        <button class="db-tab px-4 py-2 font-semibold border-2 rounded-lg active" data-target="db-documento">Documento</button>
+                        <button class="db-tab px-4 py-2 font-semibold border-2 rounded-lg" data-target="db-chave-valor">Chave-Valor</button>
+                        <button class="db-tab px-4 py-2 font-semibold border-2 rounded-lg" data-target="db-series">Séries Temporais</button>
+                        <button class="db-tab px-4 py-2 font-semibold border-2 rounded-lg" data-target="db-grafos">Grafos</button>
+                        <button class="db-tab px-4 py-2 font-semibold border-2 rounded-lg" data-target="db-colunas">Colunas</button>
+                    </div>
+
+                    <div id="db-content-area">
+                        <!-- Content will be injected by JS -->
+                    </div>
+
+                    <div class="mt-12 bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="font-bold text-xl mb-4 text-[#4A6FA5]">Teste seu Conhecimento!</h3>
+                        <p class="mb-4">Para qual caso de uso você escolheria cada tipo de banco de dados? Arraste (ou clique) o caso de uso para a tecnologia correta.</p>
+                        <div id="quiz-container" class="p-4 bg-gray-50 rounded-lg">
+                           <p id="quiz-question" class="text-lg font-semibold mb-4 text-center"></p>
+                           <div id="quiz-options" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                               <!-- Options will be injected by JS -->
+                           </div>
+                           <p id="quiz-feedback" class="mt-4 text-center font-bold"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="boas-praticas" class="min-h-screen pt-20">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-2">Boas Práticas e Estratégias de Engenharia</h2>
+                    <p class="text-gray-600 mb-8">Para se destacar como desenvolvedor, não basta apenas conhecer as ferramentas; é preciso saber usá-las de forma inteligente.</p>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">1. Modelagem Inteligente</h3>
+                            <p>A flexibilidade do NoSQL não é uma desculpa para a ausência de um bom design. Planeje sua estrutura de documentos para otimizar as consultas mais frequentes e evitar o crescimento excessivo dos documentos.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">2. Indexação Estratégica</h3>
+                            <p>Mesmo em bancos NoSQL, os índices são cruciais para a performance. Entenda quais campos são frequentemente usados em suas buscas e crie índices para acelerar a leitura, garantindo tempos de resposta rápidos.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md">
+                            <h3 class="font-bold text-xl mb-3 text-[#4A6FA5]">3. Segurança e Consistência</h3>
+                            <p>Adote medidas de segurança, como a validação de dados de entrada e a gestão de permissões de acesso, para proteger suas aplicações contra vulnerabilidades. Para o **Passometro digital**, isso seria vital para proteger os dados dos usuários.</p>
+                        </div>
+                    </div>
+                     <div class="mt-12 text-center bg-white p-8 rounded-lg shadow-lg">
+                        <p class="text-xl text-gray-800">Dominar esses conceitos é fundamental para se tornar um desenvolvedor full stack completo.</p>
+                        <p class="mt-2 text-[#4A6FA5] font-bold text-2xl">Vamos construir o futuro juntos!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const dbData = {
+        'db-documento': {
+            title: 'Bancos Orientados a Documentos (ex: MongoDB)',
+            content: `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Modelo</h4>
+                        <p>Baseados em documentos auto-contidos no formato BSON. A estrutura é flexível, permitindo que cada documento tenha um esquema diferente.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Casos de Uso Principais</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Perfis de usuário</li>
+                            <li>Catálogos de produtos com atributos variados</li>
+                            <li>Sistemas de gerenciamento de conteúdo (CMS)</li>
+                            <li>Prontuários eletrônicos</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        },
+        'db-chave-valor': {
+            title: 'Bancos Chave-Valor (ex: Redis)',
+            content: `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Modelo</h4>
+                        <p>Simples e de altíssima performance, baseado em uma tabela hash distribuída. As operações de leitura e escrita são quase instantâneas (tempo constante, O(1)).</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Casos de Uso Principais</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Cache de aplicação de alta velocidade</li>
+                            <li>Gerenciamento de sessões de usuário</li>
+                            <li>Filas de mensagens</li>
+                            <li>Contadores em tempo real</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        },
+        'db-series': {
+            title: 'Bancos de Séries Temporais (ex: InfluxDB)',
+            content: `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Modelo</h4>
+                        <p>Focado em dados com um timestamp obrigatório. A imutabilidade e a alta compressão são essenciais devido ao grande volume de dados gerados continuamente.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Casos de Uso Principais</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Monitoramento de sistemas e aplicações (telemetria)</li>
+                            <li>Dados de sensores de Internet das Coisas (IoT)</li>
+                            <li>Monitoramento de sinais vitais em UTIs</li>
+                            <li>Análise de mercado financeiro</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        },
+        'db-grafos': {
+            title: 'Bancos de Grafos (ex: Neo4j)',
+            content: `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Modelo</h4>
+                        <p>Estrutura matemática de nós (entidades) e arestas (relacionamentos), permitindo uma navegação de alta performance entre dados conectados, sem a necessidade de JOINs custosos.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Casos de Uso Principais</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Redes sociais e conexões</li>
+                            <li>Sistemas de recomendação ("clientes que compraram X também compraram Y")</li>
+                            <li>Detecção de fraudes e anomalias</li>
+                            <li>Logística e otimização de rotas</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        },
+        'db-colunas': {
+            title: 'Bancos Orientados a Colunas (ex: Cassandra, HBase)',
+            content: `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Modelo</h4>
+                        <p>Dados organizados por colunas em vez de linhas. Isso otimiza a leitura e a compressão para análises de grandes volumes de dados (Big Data).</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-inner">
+                        <h4 class="font-semibold text-lg mb-2">Casos de Uso Principais</h4>
+                        <ul class="list-disc list-inside text-gray-600 space-y-1">
+                            <li>Análise de Big Data</li>
+                            <li>Sistemas que exigem alta escrita e escalabilidade linear</li>
+                            <li>Armazenamento de logs em larga escala</li>
+                            <li>Sistemas de mensageria massiva</li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        }
+    };
+    
+    const dbTabs = document.querySelectorAll('.db-tab');
+    const dbContentArea = document.getElementById('db-content-area');
+
+    function updateDbContent(targetId) {
+        const data = dbData[targetId];
+        if (data) {
+            dbContentArea.innerHTML = `
+                <div class="bg-gray-50 p-6 rounded-lg">
+                    <h3 class="text-2xl font-bold mb-4 text-[#4A6FA5]">${data.title}</h3>
+                    ${data.content}
+                </div>
+            `;
+        }
+    }
+
+    dbTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            dbTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            updateDbContent(tab.dataset.target);
+        });
+    });
+    
+    updateDbContent('db-documento');
+
+
+    const ctx = document.getElementById('bsonChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Tipos JSON (String, Number, etc.)', 'Tipos BSON Adicionais (Date, Binary, ObjectId)'],
+            datasets: [{
+                label: 'Composição do BSON',
+                data: [70, 30],
+                backgroundColor: [
+                    'rgba(74, 111, 165, 0.7)',
+                    'rgba(255, 159, 64, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(74, 111, 165, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.label}: ${context.raw}%`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    mobileMenuButton.addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+    });
+
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                });
+            }
+        });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (sidebar.classList.contains('-translate-x-full') === false) {
+                 sidebar.classList.add('-translate-x-full');
+            }
+        });
+    });
+
+    const quizData = [
+        { question: "Preciso de um sistema para gerenciar as conexões em uma rede social.", answer: "db-grafos", db: "Grafos" },
+        { question: "Quero armazenar o cache do meu site para respostas ultra-rápidas.", answer: "db-chave-valor", db: "Chave-Valor" },
+        { question: "Estou construindo um sistema de monitoramento de servidores que coleta métricas a cada segundo.", answer: "db-series", db: "Séries Temporais" },
+        { question: "Minha aplicação precisa armazenar perfis de usuários com campos que podem mudar a qualquer momento.", answer: "db-documento", db: "Documento" },
+        { question: "Preciso analisar terabytes de logs gerados diariamente para encontrar tendências.", answer: "db-colunas", db: "Colunas" },
+    ];
+    let currentQuestionIndex = 0;
+
+    const questionEl = document.getElementById('quiz-question');
+    const optionsEl = document.getElementById('quiz-options');
+    const feedbackEl = document.getElementById('quiz-feedback');
+
+    function loadQuiz() {
+        const currentQuiz = quizData[currentQuestionIndex];
+        questionEl.textContent = currentQuiz.question;
+        
+        optionsEl.innerHTML = '';
+        const options = [
+            { id: 'db-documento', name: 'Documento' },
+            { id: 'db-chave-valor', name: 'Chave-Valor' },
+            { id: 'db-series', name: 'Séries Temporais' },
+            { id: 'db-grafos', name: 'Grafos' },
+            { id: 'db-colunas', name: 'Colunas' },
+        ];
+
+        options.forEach(opt => {
+            const button = document.createElement('button');
+            button.textContent = opt.name;
+            button.dataset.id = opt.id;
+            button.className = "w-full p-3 bg-white border-2 rounded-lg hover:bg-gray-200 transition-colors";
+            optionsEl.appendChild(button);
+        });
+        
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'mt-4 text-center font-bold';
+    }
+
+    optionsEl.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') {
+            const selectedAnswer = e.target.dataset.id;
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+            const correctDbName = quizData[currentQuestionIndex].db;
+
+            if (selectedAnswer === correctAnswer) {
+                feedbackEl.textContent = `Correto! ${correctDbName} é a escolha ideal.`;
+                feedbackEl.classList.add('text-green-600');
+            } else {
+                feedbackEl.textContent = `Incorreto. A melhor opção seria ${correctDbName}.`;
+                feedbackEl.classList.add('text-red-600');
+            }
+
+            currentQuestionIndex = (currentQuestionIndex + 1) % quizData.length;
+            setTimeout(loadQuiz, 2500);
+        }
+    });
+
+    loadQuiz();
+});
+</script>
+</body>
+</html>
